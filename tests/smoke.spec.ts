@@ -6,16 +6,16 @@ import { test, expect } from "@playwright/test";
  */
 
 const publicRoutes = [
-  { path: "/", name: "Homepage" },
-  { path: "/locations", name: "Regions index" },
-  { path: "/species", name: "Species browse" },
-  { path: "/login", name: "Login" },
-  { path: "/signup", name: "Signup" },
-  { path: "/id", name: "Species ID tool" },
-  { path: "/privacy", name: "Privacy policy" },
-  { path: "/terms", name: "Terms of service" },
-  { path: "/dmca", name: "DMCA" },
-  { path: "/credits", name: "Credits" },
+  { path: "", name: "Homepage" },
+  { path: "locations", name: "Regions index" },
+  { path: "species", name: "Species browse" },
+  { path: "login", name: "Login" },
+  { path: "signup", name: "Signup" },
+  { path: "id", name: "Species ID tool" },
+  { path: "privacy", name: "Privacy policy" },
+  { path: "terms", name: "Terms of service" },
+  { path: "dmca", name: "DMCA" },
+  { path: "credits", name: "Credits" },
 ];
 
 for (const route of publicRoutes) {
@@ -23,9 +23,11 @@ for (const route of publicRoutes) {
     page,
   }) => {
     const response = await page.goto(route.path);
-    expect(response?.status()).toBeLessThan(500);
-    // Page should have a title
+    expect(response?.status()).toBe(200);
+    // Page should have a real title, not a Not Found page (notFound() after
+    // streaming starts still answers 200)
     await expect(page).toHaveTitle(/.+/);
+    await expect(page).not.toHaveTitle(/not found|404/i);
     // No uncaught errors in the page
     const errors: string[] = [];
     page.on("pageerror", (err) => errors.push(err.message));
@@ -38,6 +40,6 @@ for (const route of publicRoutes) {
 test("Smoke: 404 page returns proper status for unknown route", async ({
   page,
 }) => {
-  const response = await page.goto("/this-route-does-not-exist-12345");
+  const response = await page.goto("this-route-does-not-exist-12345");
   expect(response?.status()).toBe(404);
 });

@@ -9,7 +9,8 @@ test.describe("Mobile layout", () => {
     isMobile,
   }) => {
     test.skip(!isMobile, "Mobile-only test");
-    await page.goto("/");
+    const response = await page.goto("");
+    expect(response?.status()).toBe(200);
     await page.waitForLoadState("networkidle");
 
     // No horizontal overflow (common mobile bug)
@@ -23,7 +24,8 @@ test.describe("Mobile layout", () => {
     isMobile,
   }) => {
     test.skip(!isMobile, "Mobile-only test");
-    await page.goto("/locations");
+    const response = await page.goto("locations");
+    expect(response?.status()).toBe(200);
     await page.waitForLoadState("networkidle");
 
     const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
@@ -36,7 +38,8 @@ test.describe("Mobile layout", () => {
     isMobile,
   }) => {
     test.skip(!isMobile, "Mobile-only test");
-    await page.goto("/species");
+    const response = await page.goto("species");
+    expect(response?.status()).toBe(200);
     await page.waitForLoadState("networkidle");
 
     const bodyWidth = await page.evaluate(() => document.body.scrollWidth);
@@ -49,7 +52,8 @@ test.describe("Mobile layout", () => {
     isMobile,
   }) => {
     test.skip(!isMobile, "Mobile-only test");
-    await page.goto("/");
+    const response = await page.goto("");
+    expect(response?.status()).toBe(200);
     await page.waitForLoadState("networkidle");
 
     // Check that body text isn't below 12px (common mobile readability issue)

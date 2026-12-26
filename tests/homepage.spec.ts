@@ -2,7 +2,8 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Homepage", () => {
   test.beforeEach(async ({ page }) => {
-    await page.goto("/");
+    const response = await page.goto("");
+    expect(response?.status()).toBe(200);
   });
 
   test("renders the hero section with Salt Safari branding", async ({
@@ -12,6 +13,11 @@ test.describe("Homepage", () => {
     // Should have a main heading or hero text
     const heading = page.locator("h1").first();
     await expect(heading).toBeVisible();
+  });
+
+  test("hero shows a species count above zero", async ({ page }) => {
+    // "0+ species" means the species query returned nothing
+    await expect(page.locator("h1").first()).not.toHaveText(/^\s*0\+/);
   });
 
   test("header navigation links are present", async ({ page }) => {

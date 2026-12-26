@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Authentication flows", () => {
   test("login with invalid credentials shows error", async ({ page }) => {
-    await page.goto("/login");
+    await page.goto("login");
     await page.fill(
       'input[type="email"], input[name="email"]',
       "notreal@example.com"
@@ -24,7 +24,8 @@ test.describe("Authentication flows", () => {
   test("login form prevents submission with empty fields", async ({
     page,
   }) => {
-    await page.goto("/login");
+    const response = await page.goto("login");
+    expect(response?.status()).toBe(200);
     // Try submitting without filling anything
     const submitButton = page
       .getByRole("button", { name: /log in|sign in|submit/i })
@@ -40,7 +41,8 @@ test.describe("Authentication flows", () => {
   test("signup form prevents submission with empty fields", async ({
     page,
   }) => {
-    await page.goto("/signup");
+    const response = await page.goto("signup");
+    expect(response?.status()).toBe(200);
     const submitButton = page
       .getByRole("button", { name: /sign up|create|register|submit/i })
       .first();
@@ -55,10 +57,11 @@ test.describe("Authentication flows", () => {
     page,
   }) => {
     // The /log page requires auth
-    const response = await page.goto("/log");
+    const response = await page.goto("log");
     await page.waitForLoadState("networkidle");
-    // Should not crash (500)
-    expect(response?.status()).toBeLessThan(500);
+    // Should not crash (500) or be missing (404)
+    expect(response?.status()).toBe(200);
+    await expect(page).not.toHaveTitle(/not found|404/i);
     // Should either redirect to login, show a login prompt, or show the page with auth UI
     const url = page.url();
     const handledAuth =

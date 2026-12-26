@@ -1,5 +1,11 @@
 import { defineConfig, devices } from "@playwright/test";
 
+// The app is served under this basePath (see next.config.ts). Tests use
+// paths without a leading slash (page.goto("species")) so they resolve
+// under it; a leading slash would drop the basePath.
+const basePath = "/p/salt-safari";
+const origin = process.env.BASE_URL ?? "http://localhost:3000";
+
 export default defineConfig({
   testDir: "./tests",
   fullyParallel: true,
@@ -10,7 +16,7 @@ export default defineConfig({
   timeout: 30_000,
 
   use: {
-    baseURL: process.env.BASE_URL ?? "http://localhost:3000",
+    baseURL: `${origin}${basePath}/`,
     trace: "on-first-retry",
     screenshot: "only-on-failure",
   },
@@ -26,10 +32,13 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
-    command: "npm run dev",
-    url: "http://localhost:3000",
-    reuseExistingServer: true,
-    timeout: 60_000,
-  },
+  // With BASE_URL set, test that server instead of starting one.
+  webServer: process.env.BASE_URL
+    ? undefined
+    : {
+        command: "npm run dev",
+        url: `http://localhost:3000${basePath}`,
+        reuseExistingServer: true,
+        timeout: 60_000,
+      },
 });

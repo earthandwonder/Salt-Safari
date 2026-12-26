@@ -2,7 +2,7 @@ import { test, expect } from "@playwright/test";
 
 test.describe("Species pages", () => {
   test("species browse page loads and shows species", async ({ page }) => {
-    await page.goto("/species");
+    await page.goto("species");
     await expect(page).toHaveTitle(/species/i);
     await page.waitForLoadState("networkidle");
     const heading = page.locator("h1").first();
@@ -11,12 +11,12 @@ test.describe("Species pages", () => {
 
   test("species detail page loads via direct navigation", async ({ page }) => {
     // First get a species slug from the browse page
-    await page.goto("/species");
+    await page.goto("species");
     await page.waitForLoadState("networkidle");
 
     const speciesLink = page.locator('a[href*="/species/"]').first();
     const count = await speciesLink.count();
-    test.skip(count === 0, "No published species to test");
+    expect(count, "species browse should link to a species").toBeGreaterThan(0);
 
     const href = await speciesLink.getAttribute("href");
     expect(href).toBeTruthy();
@@ -30,12 +30,12 @@ test.describe("Species pages", () => {
   });
 
   test("species page has tabs", async ({ page }) => {
-    await page.goto("/species");
+    await page.goto("species");
     await page.waitForLoadState("networkidle");
 
     const speciesLink = page.locator('a[href*="/species/"]').first();
     const count = await speciesLink.count();
-    test.skip(count === 0, "No published species to test");
+    expect(count, "species browse should link to a species").toBeGreaterThan(0);
 
     const href = await speciesLink.getAttribute("href");
     await page.goto(href!);
